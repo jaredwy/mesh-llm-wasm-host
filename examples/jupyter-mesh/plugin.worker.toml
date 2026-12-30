@@ -1,0 +1,47 @@
+# Worker manifest for `jupyter-mesh`.
+#
+# Place next to the compiled component as `jupyter-mesh.toml` (or `plugin.toml`
+# when named `plugin.wasm`). Grants access ONLY to a local Jupyter Server on
+# loopback plus the `"jupyter"` mesh channel and request watchdog timers.
+#
+# Keep secrets out of this file: export `JUPYTER_TOKEN` in the process
+# environment that launches `mesh-llm serve` (for example via 1Password CLI
+# `op run`) and allowlist the variable name under `[env]` below.
+
+id = "jupyter-mesh"
+max_memory_bytes = 67108864
+max_execution_ms = 60000
+
+[http]
+enabled = true
+allowed_hosts = ["127.0.0.1:8888", "localhost:8888"]
+allow_insecure_http = true
+allowed_methods = ["GET", "POST", "DELETE"]
+max_response_bytes = 4194304
+connect_timeout_ms = 10000
+
+[websocket]
+enabled = true
+allowed_hosts = ["127.0.0.1:8888", "localhost:8888"]
+allow_insecure_ws = true
+max_connections_per_plugin = 4
+max_frame_bytes = 4194304
+
+[timers]
+enabled = true
+max_timers = 32
+min_interval_ms = 50
+
+[mesh]
+enabled = true
+channels = ["jupyter"]
+events = ["peer_up", "peer_down"]
+allow_streams = false
+
+[env]
+allowed_vars = ["JUPYTER_URL", "JUPYTER_TOKEN"]
+
+[config]
+jupyter_url = "http://127.0.0.1:8888"
+token_env = "JUPYTER_TOKEN"
+worker = true

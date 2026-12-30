@@ -1,0 +1,24 @@
+# Coordinator-only manifest for `jupyter-mesh`.
+#
+# Runs with ZERO `[http]`, `[websocket]`, `[fs]`, `[process]`, or `[env]`
+# grants. This node cannot open any HTTP or WebSocket connection of its own;
+# it discovers worker peers on the `"jupyter"` mesh channel and routes kernel
+# lifecycle and cell execution requests to them.
+
+id = "jupyter-mesh"
+max_memory_bytes = 67108864
+max_execution_ms = 15000
+
+[timers]
+enabled = true
+max_timers = 32
+min_interval_ms = 50
+
+[mesh]
+enabled = true
+channels = ["jupyter"]
+events = ["peer_up", "peer_down"]
+allow_streams = false
+
+[config]
+worker = false
