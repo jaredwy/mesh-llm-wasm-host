@@ -487,7 +487,10 @@ impl PolicyHttpHooks {
 
 impl WasiHttpHooks for PolicyHttpHooks {
     fn is_supported_scheme(&mut self, scheme: &Scheme) -> bool {
-        *scheme == Scheme::HTTPS || (*scheme == Scheme::HTTP && self.policy.allow_insecure_http)
+        // Accept both http and https here so `send_request` enforces
+        // `allow` / `allow_insecure_http` and returns `HttpRequestDenied`
+        // (with an audit log) instead of wasmtime's generic `HttpProtocolError`.
+        *scheme == Scheme::HTTPS || *scheme == Scheme::HTTP
     }
 
     fn send_request(

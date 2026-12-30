@@ -11,7 +11,7 @@ interface host-info {
 
     enum host-arch {
         aarch64,
-        x86-64,
+        x8664,
         other,
     }
 
