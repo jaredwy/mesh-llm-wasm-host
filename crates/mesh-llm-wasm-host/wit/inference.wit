@@ -1,0 +1,40 @@
+package mesh-llm:plugin@0.2.0;
+
+interface inference {
+    use types.{plugin-error};
+
+    enum role {
+        system,
+        user,
+        assistant,
+        tool,
+    }
+
+    record message {
+        role: role,
+        content: string,
+    }
+
+    record completion-request {
+        model: string,
+        messages: list<message>,
+        max-tokens: option<u32>,
+        temperature: option<f32>,
+        deadline-unix-ms: option<u64>,
+    }
+
+    record usage {
+        prompt-tokens: u32,
+        completion-tokens: u32,
+    }
+
+    record completion-response {
+        model: string,
+        content: string,
+        finish-reason: string,
+        usage: usage,
+    }
+
+    chat-complete: func(req: completion-request) -> result<completion-response, plugin-error>;
+    list-allowed-models: func() -> result<list<string>, plugin-error>;
+}

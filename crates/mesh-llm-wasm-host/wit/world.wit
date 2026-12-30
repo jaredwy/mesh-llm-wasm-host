@@ -1,0 +1,50 @@
+package mesh-llm:plugin@0.2.0;
+
+interface lifecycle {
+    use types.{json, manifest, plugin-error};
+
+    get-manifest: func() -> manifest;
+    init: func(config: json) -> result<_, plugin-error>;
+    health: func() -> result<string, plugin-error>;
+    shutdown: func();
+}
+
+interface event-handler {
+    use types.{plugin-error};
+    use mesh.{incoming-channel-message, mesh-event};
+    use mesh-streams.{incoming-stream-request, stream-action, transfer-complete-event};
+    use process.{process-exit-event};
+    use timers.{timer-handle};
+
+    variant host-event {
+        mesh-event(mesh-event),
+        channel-message(incoming-channel-message),
+        process-exited(process-exit-event),
+        transfer-completed(transfer-complete-event),
+        timer-fired(timer-handle),
+    }
+
+    /// Asynchronous host notifications (mesh events, channel messages, process
+    /// exits, bulk transfer completions, timers).
+    on-event: func(event: host-event);
+
+    /// Incoming mesh stream request; guest validates metadata/tokens and tells
+    /// the host which file to serve (or rejects).
+    on-open-stream: func(req: incoming-stream-request) -> result<stream-action, plugin-error>;
+}
+
+world mesh-plugin {
+    import host-info;
+    import mcp-client;
+    import inference;
+    import status;
+    import websocket;
+    import process;
+    import timers;
+    import mesh;
+    import mesh-streams;
+
+    export lifecycle;
+    export mcp-provider;
+    export event-handler;
+}

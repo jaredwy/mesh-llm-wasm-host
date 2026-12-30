@@ -1,0 +1,60 @@
+package mesh-llm:plugin@0.2.0;
+
+/// Permissioned execution of operator-allowlisted host binaries.
+///
+/// The guest names a logical executable (e.g. "blender", "ffmpeg"); the host
+/// resolves it from the plugin's operator policy, validates `cwd` / concurrency
+/// limits, and executes argv directly (never via a shell).
+///
+/// Long-running processes should use `spawn` + `kill` and handle completion via
+/// `event-handler::on-event(process-exited(...))` so the plugin stays responsive.
+interface process {
+    use types.{plugin-error};
+
+    /// Opaque handle for a spawned host process.
+    type process-handle = u32;
+
+    record spawn-request {
+        /// Logical executable name granted in `plugin.toml` (not a raw host path).
+        executable: string,
+        /// Direct argv passed to the executable (never interpreted by a shell).
+        args: list<string>,
+        stdin: option<list<u8>>,
+        /// Working directory (must fall inside an allowlisted `[fs]` directory).
+        cwd: option<string>,
+        /// Extra environment variables (must be allowlisted by the operator).
+        env: list<tuple<string, string>>,
+        /// Hard wall-clock timeout in milliseconds (clamped by host policy).
+        timeout-ms: option<u64>,
+    }
+
+    record exit-status {
+        /// Process exit code, or `none` if terminated by a signal.
+        exit-code: option<s32>,
+        stdout: list<u8>,
+        stderr: list<u8>,
+        stdout-truncated: bool,
+        stderr-truncated: bool,
+        timed-out: bool,
+    }
+
+    record process-exit-event {
+        handle: process-handle,
+        status: exit-status,
+    }
+
+    /// Spawn asynchronously; completion is delivered via `event-handler::on-event`.
+    spawn: func(req: spawn-request) -> result<process-handle, plugin-error>;
+
+    /// Spawn and block until exit or timeout (intended for short commands).
+    run: func(req: spawn-request) -> result<exit-status, plugin-error>;
+
+    /// Non-blocking check for completion; releases the handle once exited.
+    poll: func(proc: process-handle) -> result<option<exit-status>, plugin-error>;
+
+    /// Wait up to `timeout-ms` for exit; returns `none` if still running.
+    wait: func(proc: process-handle, timeout-ms: option<u64>) -> result<option<exit-status>, plugin-error>;
+
+    /// Force-terminate the process and release its handle.
+    kill: func(proc: process-handle) -> result<_, plugin-error>;
+}

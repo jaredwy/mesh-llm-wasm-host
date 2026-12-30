@@ -1,0 +1,25 @@
+package mesh-llm:plugin@0.2.0;
+
+/// Read-only information about the host runtime and local mesh node.
+interface host-info {
+    enum host-os {
+        macos,
+        linux,
+        windows,
+        other,
+    }
+
+    enum host-arch {
+        aarch64,
+        x86-64,
+        other,
+    }
+
+    record platform-info {
+        os: host-os,
+        arch: host-arch,
+        local-peer-id: string,
+    }
+
+    get-platform: func() -> platform-info;
+}

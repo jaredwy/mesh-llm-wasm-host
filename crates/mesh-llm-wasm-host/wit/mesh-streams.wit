@@ -1,0 +1,72 @@
+package mesh-llm:plugin@0.2.0;
+
+/// Host-mediated bulk byte streams over the mesh.
+///
+/// Files stream directly between disk (within the plugin's `[fs]` allowlist)
+/// and the mesh transport without buffering multi-gigabyte payloads in Wasm
+/// linear memory.
+interface mesh-streams {
+    use types.{json, plugin-error};
+
+    /// Opaque handle for an in-flight outbound file fetch.
+    type transfer-handle = u32;
+
+    enum stream-framing {
+        /// Raw byte stream until EOF.
+        raw,
+        /// 8-byte big-endian unsigned length prefix followed by that many bytes.
+        length-prefixed-u64-be,
+    }
+
+    record fetch-file-request {
+        target-peer-id: string,
+        channel: string,
+        metadata-json: option<json>,
+        /// Destination file path (must fall inside an allowlisted `[fs]` write dir).
+        dest-path: string,
+        max-bytes: u64,
+        idle-timeout-ms: option<u64>,
+        framing: stream-framing,
+    }
+
+    record transfer-result {
+        bytes: u64,
+        /// Lowercase hex SHA-256 of the transferred payload.
+        sha256: string,
+    }
+
+    record transfer-complete-event {
+        handle: transfer-handle,
+        outcome: result<transfer-result, plugin-error>,
+    }
+
+    record incoming-stream-request {
+        stream-id: string,
+        content-type: option<string>,
+        correlation-id: option<string>,
+        metadata-json: option<json>,
+    }
+
+    record serve-file-spec {
+        /// Local file path to stream to the peer (must fall inside `[fs]` allowlist).
+        path: string,
+        max-bytes: u64,
+        /// Optional lowercase hex SHA-256; host refuses to serve if file changed.
+        expected-sha256: option<string>,
+        framing: stream-framing,
+    }
+
+    variant stream-action {
+        /// Accept the stream and have the host stream this file from disk.
+        serve-file(serve-file-spec),
+        /// Refuse the stream with a peer-safe error message (no host paths).
+        reject(string),
+    }
+
+    /// Start fetching a file from `target-peer-id` asynchronously.
+    /// Completion is delivered via `event-handler::on-event(transfer-completed(...))`.
+    start-fetch-file: func(req: fetch-file-request) -> result<transfer-handle, plugin-error>;
+
+    /// Abort an in-flight fetch and release its handle.
+    cancel-transfer: func(transfer: transfer-handle) -> result<_, plugin-error>;
+}

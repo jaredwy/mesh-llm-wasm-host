@@ -1,0 +1,43 @@
+package mesh-llm:plugin@0.2.0;
+
+/// Outbound WebSocket client.
+///
+/// Requires the plugin manifest to declare `net:websocket` AND the operator to
+/// enable `[websocket]` with a non-empty `allowed_hosts`. Every `connect` is
+/// validated against that allowlist (scheme, host, port, resolved IP) before
+/// any socket is opened. Connections are scoped to the plugin instance and are
+/// closed when the instance is dropped.
+interface websocket {
+    use types.{plugin-error};
+
+    /// Opaque handle for an open connection.
+    type connection = u32;
+
+    variant ws-message {
+        text(string),
+        binary(list<u8>),
+    }
+
+    record close-info {
+        code: u16,
+        reason: string,
+    }
+
+    variant ws-event {
+        message(ws-message),
+        /// The peer closed the connection; the handle is no longer valid.
+        closed(option<close-info>),
+    }
+
+    /// Open a connection to a `wss://` (or, if the operator allows it, `ws://`) URL.
+    connect: func(url: string, subprotocols: list<string>) -> result<connection, plugin-error>;
+
+    send: func(conn: connection, msg: ws-message) -> result<_, plugin-error>;
+
+    /// Wait for the next data message. Returns `none` if `timeout-ms` elapses
+    /// first. Ping/pong frames are handled by the host and never surfaced.
+    receive: func(conn: connection, timeout-ms: option<u64>) -> result<option<ws-event>, plugin-error>;
+
+    /// Send a close frame and release the handle.
+    close: func(conn: connection, code: option<u16>, reason: option<string>) -> result<_, plugin-error>;
+}

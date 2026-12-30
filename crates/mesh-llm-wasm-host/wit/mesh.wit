@@ -1,0 +1,38 @@
+package mesh-llm:plugin@0.2.0;
+
+/// Peer-to-peer mesh channel messaging and peer lifecycle events.
+interface mesh {
+    use types.{mesh-event-kind, plugin-error};
+
+    record peer-info {
+        peer-id: string,
+        vram-bytes: u64,
+        role: string,
+        version: string,
+    }
+
+    record mesh-event {
+        kind: mesh-event-kind,
+        local-peer-id: string,
+        peer: peer-info,
+    }
+
+    record outgoing-channel-message {
+        channel: string,
+        target-peer-id: string,
+        message-kind: string,
+        correlation-id: option<string>,
+        body: list<u8>,
+    }
+
+    record incoming-channel-message {
+        channel: string,
+        source-peer-id: string,
+        message-kind: string,
+        correlation-id: option<string>,
+        body: list<u8>,
+    }
+
+    /// Send a message on an allowlisted mesh channel to `target-peer-id`.
+    send-channel-message: func(msg: outgoing-channel-message) -> result<_, plugin-error>;
+}

@@ -1,0 +1,28 @@
+[[plugin]]
+id = "code-runner"
+runtime = "wasm"
+path = "plugins/code_runner.wasm"
+sha256 = "replace-with-sha256"
+
+[plugin.permissions.mcp]
+allow_call = ["git/diff", "git/log"]
+allow_resources = ["repo://**"]
+allow_expose = true
+expose_prefix = "code_runner."
+
+[plugin.permissions.inference]
+allow = true
+models = ["qwen2.5-coder-*"]
+max_tokens_per_call = 4096
+
+[plugin.permissions.status]
+allow_publish = true
+
+[plugin.permissions.wasi]
+readonly_dirs = []
+readwrite_dirs = []
+env_vars = []
+
+[plugin.permissions.limits]
+max_memory_mb = 128
+max_execution_ms = 35000

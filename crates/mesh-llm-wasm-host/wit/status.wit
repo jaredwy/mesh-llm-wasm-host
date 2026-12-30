@@ -1,0 +1,20 @@
+package mesh-llm:plugin@0.2.0;
+
+interface status {
+    use types.{json, plugin-error};
+
+    enum health-state {
+        ok,
+        degraded,
+        error,
+    }
+
+    record status-snapshot {
+        state: health-state,
+        summary: string,
+        details: option<json>,
+    }
+
+    publish: func(snapshot: status-snapshot) -> result<_, plugin-error>;
+    clear: func() -> result<_, plugin-error>;
+}

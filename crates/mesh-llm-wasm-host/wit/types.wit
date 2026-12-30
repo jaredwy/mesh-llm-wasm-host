@@ -1,0 +1,73 @@
+package mesh-llm:plugin@0.2.0;
+
+interface types {
+    /// UTF-8 encoded JSON payload.
+    type json = string;
+
+    variant plugin-error {
+        /// Capability or target is not in the operator's allowlist.
+        permission-denied(string),
+        /// Call exceeded the operator's rate or token budget.
+        rate-limited(string),
+        /// Call exceeded deadline-unix-ms or host execution limit.
+        timeout,
+        /// Malformed arguments or unsupported model/tool schema.
+        invalid-argument(string),
+        /// Requested tool, resource, or model does not exist.
+        not-found(string),
+        /// Underlying host or mesh failure.
+        internal(string),
+    }
+
+    enum mesh-event-kind {
+        peer-up,
+        peer-down,
+    }
+
+    variant setting-type {
+        boolean,
+        text,
+        integer,
+        number,
+        path,
+        enum-values(list<string>),
+    }
+
+    record setting-descriptor {
+        key: string,
+        value-type: setting-type,
+        default-json: option<json>,
+        description: string,
+    }
+
+    record web-ui-page {
+        id: string,
+        label: string,
+        route: string,
+        entry-script: string,
+        primary: bool,
+    }
+
+    record web-ui-descriptor {
+        bundle-dir: string,
+        pages: list<web-ui-page>,
+    }
+
+    record manifest {
+        id: string,
+        version: string,
+        description: string,
+        /// Capabilities the plugin cannot run without (e.g. "mcp:call:git/diff", "net:http", "process:blender").
+        required-permissions: list<string>,
+        /// Capabilities the plugin can use if granted, but degrades without.
+        optional-permissions: list<string>,
+        /// Mesh channels this plugin sends/receives on (e.g. "render").
+        channels: list<string>,
+        /// Mesh lifecycle events this plugin subscribes to.
+        mesh-events: list<mesh-event-kind>,
+        /// Typed schema for `[plugin.settings]` validated by mesh-llm.
+        settings: list<setting-descriptor>,
+        /// Optional browser UI bundle served in the mesh-llm console.
+        web-ui: option<web-ui-descriptor>,
+    }
+}

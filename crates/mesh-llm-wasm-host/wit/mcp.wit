@@ -1,0 +1,41 @@
+package mesh-llm:plugin@0.2.0;
+
+interface mcp-client {
+    use types.{json, plugin-error};
+
+    record tool-call-request {
+        server: string,
+        tool: string,
+        arguments: json,
+        deadline-unix-ms: option<u64>,
+    }
+
+    record tool-call-response {
+        content: json,
+        is-error: bool,
+    }
+
+    record tool-descriptor {
+        server: string,
+        tool: string,
+        description: string,
+        input-schema: json,
+    }
+
+    call-tool: func(req: tool-call-request) -> result<tool-call-response, plugin-error>;
+    read-resource: func(uri: string) -> result<list<u8>, plugin-error>;
+    list-allowed-tools: func() -> result<list<tool-descriptor>, plugin-error>;
+}
+
+interface mcp-provider {
+    use types.{json, plugin-error};
+
+    record exposed-tool {
+        name: string,
+        description: string,
+        input-schema: json,
+    }
+
+    list-tools: func() -> list<exposed-tool>;
+    invoke-tool: func(name: string, arguments: json) -> result<json, plugin-error>;
+}

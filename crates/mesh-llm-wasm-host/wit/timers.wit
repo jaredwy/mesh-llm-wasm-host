@@ -1,0 +1,20 @@
+package mesh-llm:plugin@0.2.0;
+
+/// Host-driven timers for stateful plugins (watchdogs, retries, periodic sweeps).
+///
+/// Timer firings are delivered via `event-handler::on-event(timer-fired(handle))`.
+interface timers {
+    use types.{plugin-error};
+
+    /// Opaque handle for a scheduled timer.
+    type timer-handle = u32;
+
+    /// Fire once after `delay-ms` milliseconds.
+    set-timeout: func(delay-ms: u64) -> result<timer-handle, plugin-error>;
+
+    /// Fire repeatedly every `interval-ms` milliseconds until cancelled.
+    set-interval: func(interval-ms: u64) -> result<timer-handle, plugin-error>;
+
+    /// Cancel a pending one-shot or repeating timer.
+    cancel: func(timer: timer-handle) -> result<_, plugin-error>;
+}
