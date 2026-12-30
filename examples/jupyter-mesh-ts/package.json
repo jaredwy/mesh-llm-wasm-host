@@ -1,0 +1,20 @@
+{
+  "name": "jupyter-mesh-ts",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "TypeScript Wasm component example for mesh-llm:plugin@0.2.0 (interoperable with the Rust jupyter-mesh plugin)",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "generate-types": "node scripts/generate-types.mjs",
+    "bundle": "esbuild src/index.ts --bundle --format=esm --platform=neutral --target=es2022 --external:mesh-llm:* --external:wasi:* --outfile=dist/bundle.js",
+    "build:wasm": "node scripts/build-component.mjs",
+    "build": "npm run generate-types && npm run typecheck && npm run bundle && npm run build:wasm"
+  },
+  "devDependencies": {
+    "@bytecodealliance/componentize-js": "^0.19.3",
+    "@bytecodealliance/jco": "^1.17.1",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.0"
+  }
+}

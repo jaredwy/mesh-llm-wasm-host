@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "exactOptionalPropertyTypes": false,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "types": [],
+    "paths": {
+      "mesh-llm:plugin/host-info@0.2.0": ["./src/generated/interfaces/mesh-llm-plugin-host-info.d.ts"],
+      "mesh-llm:plugin/mesh@0.2.0": ["./src/generated/interfaces/mesh-llm-plugin-mesh.d.ts"],
+      "mesh-llm:plugin/mesh-streams@0.2.0": ["./src/generated/interfaces/mesh-llm-plugin-mesh-streams.d.ts"],
+      "mesh-llm:plugin/timers@0.2.0": ["./src/generated/interfaces/mesh-llm-plugin-timers.d.ts"],
+      "mesh-llm:plugin/websocket@0.2.0": ["./src/generated/interfaces/mesh-llm-plugin-websocket.d.ts"],
+      "mesh-llm:plugin/types@0.2.0": ["./src/generated/interfaces/mesh-llm-plugin-types.d.ts"],
+      "wasi:cli/environment@0.2.12": ["./src/generated/interfaces/wasi-cli-environment.d.ts"],
+      "wasi:io/poll@0.2.12": ["./src/generated/interfaces/wasi-io-poll.d.ts"],
+      "wasi:io/streams@0.2.12": ["./src/generated/interfaces/wasi-io-streams.d.ts"],
+      "wasi:http/types@0.2.12": ["./src/generated/interfaces/wasi-http-types.d.ts"],
+      "wasi:http/outgoing-handler@0.2.12": ["./src/generated/interfaces/wasi-http-outgoing-handler.d.ts"]
+    }
+  },
+  "include": ["src/**/*.ts"]
+}

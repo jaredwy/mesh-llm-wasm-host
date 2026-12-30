@@ -1,0 +1,23 @@
+# Coordinator-only manifest for `jupyter-mesh` (TypeScript / StarlingMonkey).
+#
+# Runs with ZERO `[http]`, `[websocket]`, `[fs]`, `[process]`, or `[env]`
+# grants. Interoperates directly with both Rust and TypeScript workers on the
+# `"jupyter"` mesh channel.
+
+id = "jupyter-mesh"
+max_memory_bytes = 134217728
+max_execution_ms = 15000
+
+[timers]
+enabled = true
+max_timers = 32
+min_interval_ms = 50
+
+[mesh]
+enabled = true
+channels = ["jupyter"]
+events = ["peer_up", "peer_down"]
+allow_streams = false
+
+[config]
+worker = false
